@@ -1,0 +1,232 @@
+<main class="main">
+    <header class="header">
+        <div class="container">
+            <div class="logo">
+                <img src="assets/images/logo.png" alt="Logo"/>
+            </div>
+            <nav class="menu">
+                <ul>
+                    <li>
+                        <a href="#cars">Our Fleet</a>
+                    </li>
+                    <li>
+                        <a href="#order">Book Now</a>
+                    </li>
+                </ul>
+            </nav>
+            <a href="tel:+483898989" class="phone">+48 389 89 89</a>
+        </div>
+    </header>
+
+    <section class="main-content">
+        <div class="container">
+            <div class="main-info">
+                <h1>Conquer the roads behind the wheel of legendary cars!</h1>
+                <p>
+                    From exclusive sports cars to racing masterpieces — choose your dream,
+                    take the wheel, and feel the full power of a premium car!
+                </p>
+                <a href="#cars" class="button" id="main-action-button">View Cars</a>
+            </div>
+            <img
+                    src="assets/images/main-car.png"
+                    alt="Main Car"
+                    class="main-image"
+                    [style]="mainImgStyle"
+            />
+        </div>
+    </section>
+
+    <div class="black-block"></div>
+</main>
+
+<section class="cars" id="cars">
+    <div class="container">
+
+        <div class="cars-header">
+            <h2>Choose a car</h2>
+            <div class="limit-selector">
+                <label for="limit">Show:</label>
+                <select id="limit" (change)="changeLimit($event)">
+                    @for (opt of limitOptions; track opt) {
+                        <option [value]="opt" [selected]="opt === itemsPerPage">{{ opt }}</option>
+                    }
+                </select>
+            </div>
+        </div>
+
+        <div class="cars-content" id="cars-content" #carsContent>
+            <!-- filter -->
+            <aside class="cars-filter">
+                <ul>
+                    @for (filter of carsFilter; track $index) {
+                        <li
+                                [class.active]="filter.active"
+                                (click)="changeFilter(filter, carsContent)"
+                        >
+                            {{ filter.name }}
+                        </li>
+                    }
+                </ul>
+            </aside>
+            <!-- items -->
+            <div class="cars-column">
+                <div class="cars-items">
+                    @if (isLoading) {
+                        <div class="loading-container" [class.fade-out]="!isLoading && !hasError">
+                            <div class="car-loader">
+                                <div class="strike"></div>
+                                <div class="strike strike2"></div>
+                                <div class="strike strike3"></div>
+                                <div class="strike strike4"></div>
+                                <div class="strike strike5"></div>
+                                <div class="car-loader-detail spoiler"></div>
+                                <div class="car-loader-detail back"></div>
+                                <div class="car-loader-detail center"></div>
+                                <div class="car-loader-detail center1"></div>
+                                <div class="car-loader-detail front"></div>
+                                <div class="car-loader-detail wheel"></div>
+                                <div class="car-loader-detail wheel wheel2"></div>
+                            </div>
+                        </div>
+                    } @else if (hasError) {
+                        <p class="cars-message error">The server is currently unavailable. Please try again later.</p>
+                    } @else if (cars.length === 0) {
+                        <p class="cars-message">
+                            Sorry, no cars match your current filter. Check back soon for new additions!
+                        </p>
+                    } @else {
+                        <div class="cars-wrapper" [class.fade-in]="isContentVisible"
+                             [style.opacity]="isContentVisible ? 1 : 0">
+                            @for (car of cars; track car.title) {
+                                <article class="car">
+
+                                    <img
+                                            src="{{car.image}}"
+                                            alt="{{car.name}}"
+                                            onerror="this.onerror=null; this.src='assets/images/no-image-placeholder.png';"/>
+                                    <div class="car-details">
+                                        <h4>{{ car.title }}</h4>
+                                        <p>{{ car.text }}</p>
+                                        <div class="car-action">
+                                            <ul>
+                                                @for (period of ["For 1 day", "For 1–3 days", "For 3+ days"]; track
+                                                    $index) {
+                                                    <li>
+                                                        <div class="car-period">{{ period }}</div>
+                                                        <div class="car-price">
+                                                            {{ car.prices[$index] }} $ @if ($index > 0) {
+                                                            <span>/day</span>
+                                                        }
+                                                        </div>
+                                                    </li>
+                                                }
+                                            </ul>
+                                            <a
+                                                    href="#order"
+                                                    class="button white-button"
+                                                    (click)="selectCar(car)"
+                                            >Book now</a
+                                            >
+                                        </div>
+                                    </div>
+                                </article>
+                            }
+                        </div>
+                    }
+                </div>
+
+                @if (!isLoading && !hasError && cars.length > 0) {
+                    <div class="pagination">
+                        <button class="page-btn" (click)="changePage(1)" [disabled]="currentPage === 1">
+                            &lt;&lt;
+                        </button>
+                        <button class="page-btn" (click)="changePage(currentPage - 1)" [disabled]="currentPage === 1">
+                            &lt;
+                        </button>
+
+                        @for (page of pagesArray; track page) {
+                            <button
+                                    class="page-btn number"
+                                    [class.active]="page === currentPage"
+                                    (click)="changePage(+page)">
+                                {{ page }}
+                            </button>
+                        }
+
+                        <button class="page-btn" (click)="changePage(currentPage + 1)"
+                                [disabled]="currentPage === totalPages">
+                            &gt;
+                        </button>
+                        <button class="page-btn" (click)="changePage(totalPages)"
+                                [disabled]="currentPage === totalPages">
+                            &gt;&gt;
+                        </button>
+                    </div>
+                }
+
+            </div>
+        </div>
+
+
+    </div>
+</section>
+
+<section class="order" id="order">
+    <div class="container">
+        <img src="assets/images/order-car.png" alt="Order Car" [style]="orderImgStyle"/>
+        <form [formGroup]="orderForm">
+            <h3>Book a car</h3>
+            <p>
+                Fill in your contact details, and we will call you back to discuss the
+                details and confirm your booking.
+            </p>
+            <div class="order-form">
+                <input
+                        type="text"
+                        placeholder="Car"
+                        required
+                        readonly
+                        id="car"
+                        formControlName="car"
+                        [class.error]="isError('car')"
+                />
+                <input
+                        type="text"
+                        placeholder="Your name"
+                        required
+                        id="name"
+                        formControlName="name"
+                        [class.error]="isError('name')"
+                />
+                <input
+                        type="text"
+                        placeholder="Your phone number"
+                        required
+                        id="phone"
+                        minlength="10"
+                        formControlName="phone"
+                        [class.error]="isError('phone')"
+                />
+                <button
+                        class="button"
+                        type="button"
+                        id="order-action"
+                        (click)="sendOrder()"
+                        [disabled]="!orderForm.valid"
+                >
+                    Book now
+                </button>
+            </div>
+        </form>
+    </div>
+</section>
+
+<footer class="footer">
+    <div class="container">
+        <div class="logo">
+            <img src="assets/images/logo.png" alt="Logo"/>
+        </div>
+        <div class="rights">All rights reserved</div>
+    </div>
+</footer>
